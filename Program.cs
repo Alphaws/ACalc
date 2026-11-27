@@ -17,7 +17,8 @@ namespace ACalc
         public static AppBuilder BuildAvaloniaApp()
             => AppBuilder.Configure<App>()
                 .UsePlatformDetect()
-                .LogToDebug()
+                .WithInterFont()
+                .LogToTrace()
                 .UseReactiveUI();
     }
 }
