@@ -5,15 +5,15 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:s="using:System"
-        mc:Ignorable="d" d:DesignWidth="360" d:DesignHeight="520"
+        mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="640"
         x:Class="ACalc.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="ACalc – Modern Számológép"
-        MinHeight="480"
-        MinWidth="320"
-        Height="520"
-        Width="360"
+        Title="ACalc – Intelligens Számológép"
+        MinHeight="560"
+        MinWidth="360"
+        Height="620"
+        Width="390"
         WindowStartupLocation="CenterScreen"
         Background="#0F172A">
 
@@ -23,12 +23,12 @@
 
     <Window.Styles>
         <Style Selector="Button">
-            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Margin" Value="3"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="VerticalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontSize" Value="17"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Background" Value="#1E293B"/>
@@ -48,6 +48,26 @@
         </Style>
         <Style Selector="Button.operator:pointerover">
             <Setter Property="Background" Value="#1D4ED8"/>
+        </Style>
+        <Style Selector="Button.special">
+            <Setter Property="Background" Value="#312E81"/>
+            <Setter Property="Foreground" Value="#C7D2FE"/>
+            <Setter Property="BorderBrush" Value="#4338CA"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="Button.special:pointerover">
+            <Setter Property="Background" Value="#3730A3"/>
+        </Style>
+        <Style Selector="Button.finance">
+            <Setter Property="Background" Value="#064E3B"/>
+            <Setter Property="Foreground" Value="#A7F3D0"/>
+            <Setter Property="BorderBrush" Value="#059669"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="Button.finance:pointerover">
+            <Setter Property="Background" Value="#047857"/>
         </Style>
         <Style Selector="Button.equal">
             <Setter Property="Background" Value="#10B981"/>
@@ -70,16 +90,46 @@
     </Window.Styles>
 
     <Grid RowDefinitions="Auto, Auto, *" Margin="12">
-        <!-- Menü -->
-        <Menu Grid.Row="0" Margin="0,0,0,8">
-            <MenuItem Header="Fájl" Foreground="#94A3B8">
-                <MenuItem Header="Kilépés" Command="{Binding Exit}"/>
-            </MenuItem>
-        </Menu>
+        <!-- 1. FELSŐ MÓDVÁLTÓ FEJLÉC (A régi File menü helyén) -->
+        <Border Grid.Row="0" Background="#1E293B" CornerRadius="10" Padding="8,4" Margin="4,0,4,8" BorderBrush="#334155" BorderThickness="1">
+            <Grid ColumnDefinitions="Auto, *">
+                <Menu Grid.Column="0">
+                    <MenuItem Header="{Binding CurrentModeTitle}" FontSize="14" FontWeight="Bold" Foreground="#38BDF8">
+                        <MenuItem Header="🔢 Alap Számológép"
+                                  Command="{Binding SwitchModeCommand}">
+                            <MenuItem.CommandParameter><m:CalculatorMode>Basic</m:CalculatorMode></MenuItem.CommandParameter>
+                        </MenuItem>
+                        <MenuItem Header="🔬 Speciális (Tudományos)"
+                                  Command="{Binding SwitchModeCommand}">
+                            <MenuItem.CommandParameter><m:CalculatorMode>Scientific</m:CalculatorMode></MenuItem.CommandParameter>
+                        </MenuItem>
+                        <MenuItem Header="💰 Pénzügyi Számológép"
+                                  Command="{Binding SwitchModeCommand}">
+                            <MenuItem.CommandParameter><m:CalculatorMode>Financial</m:CalculatorMode></MenuItem.CommandParameter>
+                        </MenuItem>
+                        <MenuItem Header="💻 Programozói Számológép"
+                                  Command="{Binding SwitchModeCommand}">
+                            <MenuItem.CommandParameter><m:CalculatorMode>Programmer</m:CalculatorMode></MenuItem.CommandParameter>
+                        </MenuItem>
+                    </MenuItem>
+                </Menu>
 
-        <!-- Kijelző (Display & Számítási előzmény) -->
-        <Border Grid.Row="1" Background="#1E293B" CornerRadius="12" Padding="16,14" Margin="4,0,4,16" BorderBrush="#334155" BorderThickness="1.5">
+                <TextBlock Grid.Column="1" Text="ACalc" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            </Grid>
+        </Border>
+
+        <!-- 2. KIJELZŐ (Display & Számítási előzmény + Programozói adatok) -->
+        <Border Grid.Row="1" Background="#1E293B" CornerRadius="12" Padding="16,12" Margin="4,0,4,12" BorderBrush="#334155" BorderThickness="1.5">
             <StackPanel Spacing="4">
+                <!-- Programozói HEX/BIN kijelző (csak Programozói módban látható) -->
+                <Border IsVisible="{Binding IsProgrammerMode}" Background="#0F172A" CornerRadius="6" Padding="8,4" Margin="0,0,0,4">
+                    <Grid ColumnDefinitions="Auto, *">
+                        <TextBlock Grid.Column="0" Text="HEX:" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="0" Text="{Binding HexText}" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" Margin="32,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding BinText}" FontSize="10" Foreground="#10B981" HorizontalAlignment="Right"/>
+                    </Grid>
+                </Border>
+
                 <!-- Folyamatban lévő számítási kifejezés (pl: 7 ÷ 5 =) -->
                 <TextBlock Text="{Binding ExpressionText}"
                            TextAlignment="Right"
@@ -89,7 +139,7 @@
                            MinHeight="20"
                            TextTrimming="CharacterEllipsis"/>
 
-                <!-- Aktuális bevitt vagy kiszámított érték (pl: 1.4) -->
+                <!-- Aktuális érték -->
                 <TextBlock Text="{Binding DisplayText}"
                            TextAlignment="Right"
                            FontSize="34"
@@ -99,63 +149,108 @@
             </StackPanel>
         </Border>
 
-        <!-- Gombok (Grid) -->
-        <Grid Grid.Row="2" RowDefinitions="*,*,*,*" ColumnDefinitions="*,*,*,*,*">
-            <!-- 1. Sor: 1, 2, 3, ⌫, C -->
-            <Button Grid.Row="0" Grid.Column="0" Command="{Binding AddNumberCommand}" Content="1">
-                <Button.CommandParameter><s:Int32>1</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="0" Grid.Column="1" Command="{Binding AddNumberCommand}" Content="2">
-                <Button.CommandParameter><s:Int32>2</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="0" Grid.Column="2" Command="{Binding AddNumberCommand}" Content="3">
-                <Button.CommandParameter><s:Int32>3</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="0" Grid.Column="3" Classes="action" Command="{Binding RemoveLastNumberCommand}" Content="⌫"/>
-            <Button Grid.Row="0" Grid.Column="4" Classes="action" Command="{Binding ClearScreen}" Content="C"/>
+        <!-- 3. GOMBOK (Dinamikus szekciók a választott mód szerint) -->
+        <Grid Grid.Row="2" RowDefinitions="Auto, *">
 
-            <!-- 2. Sor: 4, 5, 6, +, − -->
-            <Button Grid.Row="1" Grid.Column="0" Command="{Binding AddNumberCommand}" Content="4">
-                <Button.CommandParameter><s:Int32>4</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="1" Grid.Column="1" Command="{Binding AddNumberCommand}" Content="5">
-                <Button.CommandParameter><s:Int32>5</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="1" Grid.Column="2" Command="{Binding AddNumberCommand}" Content="6">
-                <Button.CommandParameter><s:Int32>6</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="1" Grid.Column="3" Classes="operator" Command="{Binding ExecuteOperationCommand}" Content="+">
-                <Button.CommandParameter><m:Operation>Add</m:Operation></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="1" Grid.Column="4" Classes="operator" Command="{Binding ExecuteOperationCommand}" Content="−">
-                <Button.CommandParameter><m:Operation>Subtract</m:Operation></Button.CommandParameter>
-            </Button>
+            <!-- EXTRA FUNKCIÓSÁV: Speciális / Tudományos mód -->
+            <Grid Grid.Row="0" IsVisible="{Binding IsScientificMode}"
+                  RowDefinitions="*,*" ColumnDefinitions="*,*,*,*,*" Margin="0,0,0,6">
+                <Button Grid.Row="0" Grid.Column="0" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="SIN" Content="sin"/>
+                <Button Grid.Row="0" Grid.Column="1" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="COS" Content="cos"/>
+                <Button Grid.Row="0" Grid.Column="2" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="TAN" Content="tan"/>
+                <Button Grid.Row="0" Grid.Column="3" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="PI" Content="π"/>
+                <Button Grid.Row="0" Grid.Column="4" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="LN" Content="ln"/>
 
-            <!-- 3. Sor: 7, 8, 9, ×, ÷ -->
-            <Button Grid.Row="2" Grid.Column="0" Command="{Binding AddNumberCommand}" Content="7">
-                <Button.CommandParameter><s:Int32>7</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="2" Grid.Column="1" Command="{Binding AddNumberCommand}" Content="8">
-                <Button.CommandParameter><s:Int32>8</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="2" Grid.Column="2" Command="{Binding AddNumberCommand}" Content="9">
-                <Button.CommandParameter><s:Int32>9</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="2" Grid.Column="3" Classes="operator" Command="{Binding ExecuteOperationCommand}" Content="×">
-                <Button.CommandParameter><m:Operation>Multiply</m:Operation></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="2" Grid.Column="4" Classes="operator" Command="{Binding ExecuteOperationCommand}" Content="÷">
-                <Button.CommandParameter><m:Operation>Divide</m:Operation></Button.CommandParameter>
-            </Button>
+                <Button Grid.Row="1" Grid.Column="0" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="SQRT" Content="√x"/>
+                <Button Grid.Row="1" Grid.Column="1" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="SQR" Content="x²"/>
+                <Button Grid.Row="1" Grid.Column="2" Classes="special" Command="{Binding ExecuteOperationCommand}" Content="xʸ">
+                    <Button.CommandParameter><m:Operation>Power</m:Operation></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="1" Grid.Column="3" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="RECIPROCAL" Content="1/x"/>
+                <Button Grid.Row="1" Grid.Column="4" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="NEGATE" Content="±"/>
+            </Grid>
 
-            <!-- 4. Sor: 0 (dupla széles), . (tizedespont), = (dupla széles) -->
-            <Button Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Command="{Binding AddNumberCommand}" Content="0">
-                <Button.CommandParameter><s:Int32>0</s:Int32></Button.CommandParameter>
-            </Button>
-            <Button Grid.Row="3" Grid.Column="2" Command="{Binding AddDecimalPointCommand}" Content="." FontWeight="Bold"/>
-            <Button Grid.Row="3" Grid.Column="3" Grid.ColumnSpan="2" Classes="equal" Command="{Binding ExecuteOperationCommand}" Content="=">
-                <Button.CommandParameter><m:Operation>Result</m:Operation></Button.CommandParameter>
-            </Button>
+            <!-- EXTRA FUNKCIÓSÁV: Pénzügyi mód -->
+            <Grid Grid.Row="0" IsVisible="{Binding IsFinancialMode}"
+                  RowDefinitions="*,*" ColumnDefinitions="*,*,*,*" Margin="0,0,0,6">
+                <Button Grid.Row="0" Grid.Column="0" Classes="finance" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="VAT_ADD_27" Content="+27% ÁFA"/>
+                <Button Grid.Row="0" Grid.Column="1" Classes="finance" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="VAT_SUB_27" Content="-27% Nettó"/>
+                <Button Grid.Row="0" Grid.Column="2" Classes="finance" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="VAT_ADD_5" Content="+5% ÁFA"/>
+                <Button Grid.Row="0" Grid.Column="3" Classes="finance" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="PERCENT" Content="%"/>
+
+                <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Classes="finance" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="TIP_10" Content="+10% Borravaló (Jatt)"/>
+                <Button Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Classes="finance" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="RECIPROCAL" Content="Hányados (1/x)"/>
+            </Grid>
+
+            <!-- EXTRA FUNKCIÓSÁV: Programozói mód -->
+            <Grid Grid.Row="0" IsVisible="{Binding IsProgrammerMode}"
+                  RowDefinitions="*,*" ColumnDefinitions="*,*,*,*" Margin="0,0,0,6">
+                <Button Grid.Row="0" Grid.Column="0" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="NOT" Content="NOT (~)"/>
+                <Button Grid.Row="0" Grid.Column="1" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="SHL" Content="&lt;&lt; 1"/>
+                <Button Grid.Row="0" Grid.Column="2" Classes="special" Command="{Binding ExecuteSpecialFunctionCommand}" CommandParameter="SHR" Content="&gt;&gt; 1"/>
+                <Button Grid.Row="0" Grid.Column="3" Classes="special" Command="{Binding ExecuteOperationCommand}" Content="MOD">
+                    <Button.CommandParameter><m:Operation>Modulus</m:Operation></Button.CommandParameter>
+                </Button>
+            </Grid>
+
+            <!-- ALAP NUMERIKUS BILLENTYŰZET (Minden módban elérhető) -->
+            <Grid Grid.Row="1" RowDefinitions="*,*,*,*" ColumnDefinitions="*,*,*,*,*">
+                <!-- 1. Sor: 1, 2, 3, ⌫, C -->
+                <Button Grid.Row="0" Grid.Column="0" Command="{Binding AddNumberCommand}" Content="1">
+                    <Button.CommandParameter><s:Int32>1</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="0" Grid.Column="1" Command="{Binding AddNumberCommand}" Content="2">
+                    <Button.CommandParameter><s:Int32>2</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="0" Grid.Column="3" Classes="action" Command="{Binding RemoveLastNumberCommand}" Content="⌫"/>
+                <Button Grid.Row="0" Grid.Column="2" Command="{Binding AddNumberCommand}" Content="3">
+                    <Button.CommandParameter><s:Int32>3</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="0" Grid.Column="4" Classes="action" Command="{Binding ClearScreen}" Content="C"/>
+
+                <!-- 2. Sor: 4, 5, 6, +, − -->
+                <Button Grid.Row="1" Grid.Column="0" Command="{Binding AddNumberCommand}" Content="4">
+                    <Button.CommandParameter><s:Int32>4</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="1" Grid.Column="1" Command="{Binding AddNumberCommand}" Content="5">
+                    <Button.CommandParameter><s:Int32>5</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="1" Grid.Column="2" Command="{Binding AddNumberCommand}" Content="6">
+                    <Button.CommandParameter><s:Int32>6</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="1" Grid.Column="3" Classes="operator" Command="{Binding ExecuteOperationCommand}" Content="+">
+                    <Button.CommandParameter><m:Operation>Add</m:Operation></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="1" Grid.Column="4" Classes="operator" Command="{Binding ExecuteOperationCommand}" Content="−">
+                    <Button.CommandParameter><m:Operation>Subtract</m:Operation></Button.CommandParameter>
+                </Button>
+
+                <!-- 3. Sor: 7, 8, 9, ×, ÷ -->
+                <Button Grid.Row="2" Grid.Column="0" Command="{Binding AddNumberCommand}" Content="7">
+                    <Button.CommandParameter><s:Int32>7</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="2" Grid.Column="1" Command="{Binding AddNumberCommand}" Content="8">
+                    <Button.CommandParameter><s:Int32>8</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="2" Grid.Column="2" Command="{Binding AddNumberCommand}" Content="9">
+                    <Button.CommandParameter><s:Int32>9</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="2" Grid.Column="3" Classes="operator" Command="{Binding ExecuteOperationCommand}" Content="×">
+                    <Button.CommandParameter><m:Operation>Multiply</m:Operation></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="2" Grid.Column="4" Classes="operator" Command="{Binding ExecuteOperationCommand}" Content="÷">
+                    <Button.CommandParameter><m:Operation>Divide</m:Operation></Button.CommandParameter>
+                </Button>
+
+                <!-- 4. Sor: 0 (dupla széles), . (tizedespont), = (dupla széles) -->
+                <Button Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Command="{Binding AddNumberCommand}" Content="0">
+                    <Button.CommandParameter><s:Int32>0</s:Int32></Button.CommandParameter>
+                </Button>
+                <Button Grid.Row="3" Grid.Column="2" Command="{Binding AddDecimalPointCommand}" Content="." FontWeight="Bold"/>
+                <Button Grid.Row="3" Grid.Column="3" Grid.ColumnSpan="2" Classes="equal" Command="{Binding ExecuteOperationCommand}" Content="=">
+                    <Button.CommandParameter><m:Operation>Result</m:Operation></Button.CommandParameter>
+                </Button>
+            </Grid>
         </Grid>
     </Grid>
 </Window>
