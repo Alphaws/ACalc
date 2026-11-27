@@ -15,5 +15,7 @@
     <PackageReference Include="Avalonia.ReactiveUI" Version="11.2.0" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.0" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.0" />
+    <!-- Biztonsági frissítés: a GHSA-xrw6-gwf8-vvr9 sebezhetőség javítása a tranzitív DBus függőségben -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
   </ItemGroup>
 </Project>
