@@ -77,14 +77,26 @@
             </MenuItem>
         </Menu>
 
-        <!-- Kijelző (Display) -->
-        <Border Grid.Row="1" Background="#1E293B" CornerRadius="12" Padding="16,20" Margin="4,0,4,16" BorderBrush="#334155" BorderThickness="1.5">
-            <TextBlock Text="{Binding ShownValue, StringFormat='{}{0:N0}'}"
-                       TextAlignment="Right"
-                       FontSize="36"
-                       FontWeight="Black"
-                       Foreground="#F8FAFC"
-                       TextTrimming="CharacterEllipsis"/>
+        <!-- Kijelző (Display & Számítási előzmény) -->
+        <Border Grid.Row="1" Background="#1E293B" CornerRadius="12" Padding="16,14" Margin="4,0,4,16" BorderBrush="#334155" BorderThickness="1.5">
+            <StackPanel Spacing="4">
+                <!-- Folyamatban lévő számítási kifejezés (pl: 250 + 120 =) -->
+                <TextBlock Text="{Binding ExpressionText}"
+                           TextAlignment="Right"
+                           FontSize="14"
+                           FontWeight="Medium"
+                           Foreground="#94A3B8"
+                           MinHeight="20"
+                           TextTrimming="CharacterEllipsis"/>
+
+                <!-- Aktuális bevitt vagy kiszámított érték -->
+                <TextBlock Text="{Binding ShownValue, StringFormat='{}{0:N0}'}"
+                           TextAlignment="Right"
+                           FontSize="34"
+                           FontWeight="Black"
+                           Foreground="#F8FAFC"
+                           TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
         </Border>
 
         <!-- Gombok (Grid) -->
