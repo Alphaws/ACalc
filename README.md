@@ -47,3 +47,12 @@ git clone git@github.com:Alphaws/ACalc.git
 cd ACalc
 dotnet run
 ```
+
+---
+
+## 📱 Mobil és Cross-Platform Fejlesztés
+
+Az alkalmazás architektúrája és az Avalonia UI képességei lehetővé teszik a mobil (Android / iOS) futtatást is.  
+Részletes, lépésről lépésre követhető fejlesztői tutorialunk:
+📖 [**Avalonia UI Mobil & Cross-Platform Útmutató**](docs/MOBILE_AND_CROSS_PLATFORM_TUTORIAL.md)
+
