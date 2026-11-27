@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Reactive;
 using ACalc.Models;
 using ReactiveUI;
@@ -8,15 +9,15 @@ namespace ACalc.ViewModels
     public class MainWindowViewModel : ViewModelBase
     {
         private double _firstValue;
-        private double _secondValue;
         private Operation? _operation;
         private bool _isNewEntry = true;
         private string _expressionText = string.Empty;
+        private string _displayText = "0";
 
-        public double ShownValue
+        public string DisplayText
         {
-            get => _secondValue;
-            set => this.RaiseAndSetIfChanged(ref _secondValue, value);
+            get => _displayText;
+            set => this.RaiseAndSetIfChanged(ref _displayText, value);
         }
 
         public string ExpressionText
@@ -25,13 +26,25 @@ namespace ACalc.ViewModels
             set => this.RaiseAndSetIfChanged(ref _expressionText, value);
         }
 
+        public double CurrentNumericValue
+        {
+            get
+            {
+                if (double.TryParse(DisplayText, NumberStyles.Any, CultureInfo.InvariantCulture, out double val))
+                    return val;
+                return 0;
+            }
+        }
+
         public ReactiveCommand<int, Unit> AddNumberCommand { get; }
+        public ReactiveCommand<Unit, Unit> AddDecimalPointCommand { get; }
         public ReactiveCommand<Unit, Unit> RemoveLastNumberCommand { get; }
         public ReactiveCommand<Operation, Unit> ExecuteOperationCommand { get; }
 
         public MainWindowViewModel()
         {
             AddNumberCommand = ReactiveCommand.Create<int>(AddNumber);
+            AddDecimalPointCommand = ReactiveCommand.Create(AddDecimalPoint);
             ExecuteOperationCommand = ReactiveCommand.Create<Operation>(ExecuteOperation);
             RemoveLastNumberCommand = ReactiveCommand.Create(RemoveLastNumber);
 
@@ -41,20 +54,33 @@ namespace ACalc.ViewModels
 
         private void AddNumber(int value)
         {
-            if (_isNewEntry)
+            if (_isNewEntry || DisplayText == "0")
             {
-                ShownValue = value;
+                DisplayText = value.ToString(CultureInfo.InvariantCulture);
                 _isNewEntry = false;
             }
             else
             {
-                ShownValue = ShownValue * 10 + value;
+                DisplayText += value.ToString(CultureInfo.InvariantCulture);
+            }
+        }
+
+        private void AddDecimalPoint()
+        {
+            if (_isNewEntry)
+            {
+                DisplayText = "0.";
+                _isNewEntry = false;
+            }
+            else if (!DisplayText.Contains('.'))
+            {
+                DisplayText += ".";
             }
         }
 
         public void ClearScreen()
         {
-            ShownValue = 0;
+            DisplayText = "0";
             _firstValue = 0;
             _operation = null;
             _isNewEntry = true;
@@ -68,9 +94,18 @@ namespace ACalc.ViewModels
 
         public void RemoveLastNumber()
         {
-            if (!_isNewEntry)
+            if (_isNewEntry) return;
+
+            if (DisplayText.Length > 1)
             {
-                ShownValue = Math.Truncate(ShownValue / 10);
+                DisplayText = DisplayText[..^1];
+                if (DisplayText == "-")
+                    DisplayText = "0";
+            }
+            else
+            {
+                DisplayText = "0";
+                _isNewEntry = true;
             }
         }
 
@@ -83,6 +118,12 @@ namespace ACalc.ViewModels
             _ => string.Empty
         };
 
+        private static string FormatNumber(double num)
+        {
+            // Ha egész szám, tizedes nélkül írjuk ki, ha tört, max 8 tizedesjegyig
+            return num.ToString("0.########", CultureInfo.InvariantCulture);
+        }
+
         private void ExecuteOperation(Operation operation)
         {
             if (operation == Operation.Result)
@@ -90,12 +131,12 @@ namespace ACalc.ViewModels
                 if (_operation.HasValue)
                 {
                     double prev = _firstValue;
-                    double curr = _secondValue;
+                    double curr = CurrentNumericValue;
                     string symbol = GetOperatorSymbol(_operation.Value);
 
-                    double result = Calculate(_firstValue, _secondValue, _operation.Value);
-                    ExpressionText = $"{prev:N0} {symbol} {curr:N0} =";
-                    ShownValue = result;
+                    double result = Calculate(_firstValue, curr, _operation.Value);
+                    ExpressionText = $"{FormatNumber(prev)} {symbol} {FormatNumber(curr)} =";
+                    DisplayText = FormatNumber(result);
 
                     _firstValue = result;
                     _operation = null;
@@ -106,17 +147,17 @@ namespace ACalc.ViewModels
             {
                 if (_operation.HasValue && !_isNewEntry)
                 {
-                    _firstValue = Calculate(_firstValue, _secondValue, _operation.Value);
-                    ShownValue = _firstValue;
+                    _firstValue = Calculate(_firstValue, CurrentNumericValue, _operation.Value);
+                    DisplayText = FormatNumber(_firstValue);
                 }
                 else
                 {
-                    _firstValue = ShownValue;
+                    _firstValue = CurrentNumericValue;
                 }
 
                 _operation = operation;
                 _isNewEntry = true;
-                ExpressionText = $"{_firstValue:N0} {GetOperatorSymbol(operation)}";
+                ExpressionText = $"{FormatNumber(_firstValue)} {GetOperatorSymbol(operation)}";
             }
         }
 
